@@ -1,0 +1,72 @@
+# Motor layout (base -> wrist):
+#   J1 RS04  120 Nm  15 rad/s  KP_max=5000  KD_max=100
+#   J2 RS04  120 Nm  15 rad/s  KP_max=5000  KD_max=100
+#   J3 RS06   60 Nm  20 rad/s  KP_max=5000  KD_max=100
+#   J4 RS06   60 Nm  20 rad/s  KP_max=5000  KD_max=100
+#   J5 RS02   17 Nm  44 rad/s  KP_max=500   KD_max=5
+#   J6 RS00   17 Nm  50 rad/s  KP_max=500   KD_max=5
+#   J7 RS05   17 Nm  33 rad/s  KP_max=500   KD_max=5
+
+robstride_can_driver:
+  ros__parameters:
+    can_channel: can0
+    can_bitrate: 1000000
+    host_can_id: 255
+
+    motor_ids:    [1,       2,       3,       4,       5,       6,       7      ]
+    motor_models: ["rs-04", "rs-04", "rs-06", "rs-06", "rs-02", "rs-00", "rs-05"]
+
+    joint_directions:     [1,   1,   1,   1,   1,   1,   1  ]
+    joint_homing_offsets: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+
+    # Conservative starting gains — increase gradually after verifying motion
+    # J1/J2 RS04: KD_max=100  J3/J4 RS06: KD_max=100  J5-7: KD_max=5
+    kp: [100.0, 100.0, 100.0, 100.0, 30.0, 30.0, 30.0]
+    kd: [  5.0,   5.0,   5.0,   5.0,  1.0,  1.0,  1.0]
+
+simulink_bridge:
+  ros__parameters:
+    can_channel: can0
+    can_bitrate: 1000000
+    host_can_id: 255
+
+    motor_ids:    [1,       2,       3,       4,       5,       6,       7      ]
+    motor_models: ["rs-04", "rs-04", "rs-06", "rs-06", "rs-02", "rs-00", "rs-05"]
+
+    joint_directions:     [1,   1,   1,   1,   1,   1,   1  ]
+    joint_homing_offsets: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+
+    # Conservative starting gains — increase gradually after verifying motion
+    kp: [100.0, 100.0, 100.0, 100.0, 30.0, 30.0, 30.0]
+    kd: [  5.0,   5.0,   5.0,   5.0,  1.0,  1.0,  1.0]
+
+    # Joint position limits in radians (TODO: calibrate to your arm's mechanical stops)
+    joint_min_rad: [-3.14159, -2.35619, -2.35619, -3.14159, -2.09440, -3.14159, -3.14159]
+    joint_max_rad: [ 3.14159,  2.35619,  2.35619,  3.14159,  2.09440,  3.14159,  3.14159]
+
+    # Feedback published to /simulink/joint_states
+    feedback_rate_hz: 50.0
+
+    # Stop sending new setpoints if Simulink goes silent for this many seconds
+    watchdog_timeout: 0.5
+
+    # Home position (radians) — arm moves here on startup before accepting commands
+    home_position_rad: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    # Max time to wait for all joints to reach home before proceeding anyway
+    home_timeout_sec: 10.0
+    # Each joint must be within this angle of home to consider homing done
+    home_tolerance_rad: 0.05
+
+joint_state_feedback:
+  ros__parameters:
+    can_channel: can0
+    can_bitrate: 1000000
+
+    motor_ids:    [1,       2,       3,       4,       5,       6,       7      ]
+    motor_models: ["rs-04", "rs-04", "rs-06", "rs-06", "rs-02", "rs-00", "rs-05"]
+
+    joint_directions:     [1,   1,   1,   1,   1,   1,   1  ]
+    joint_homing_offsets: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+
+    # Rate at which /simulink/joint_states and /joint_states are published
+    feedback_rate_hz: 50.0
